@@ -1,50 +1,51 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-
-import "./App.css";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+} from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Subscriptions from "./components/Subscriptions";
 import Cart from "./components/Cart";
 import About from "./components/About";
+import Checkout from "./components/Checkout";
+import CreditCard from "./components/CreditCard";
+import OrderComplete from "./components/OrderComplete";
+import Login from "./components/Login";
+
+import list from "./data";
 
 function App() {
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("user"))
+  );
+
   const [cart, setCart] = useState([]);
-  const [warning, setWarning] = useState("");
 
   useEffect(() => {
-    const savedCart = localStorage.getItem("cart");
+    const savedCart = JSON.parse(
+      localStorage.getItem("cart")
+    );
 
     if (savedCart) {
-      setCart(JSON.parse(savedCart));
+      setCart(savedCart);
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem(
+      "cart",
+      JSON.stringify(cart)
+    );
   }, [cart]);
 
+  const logout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
+  };
+
   const addToCart = (product) => {
-    const isSubscription = product.id <= 4;
-
-    if (isSubscription) {
-      const subscriptionExists = cart.some(
-        (item) => item.id <= 4
-      );
-
-      if (subscriptionExists) {
-        setWarning(
-          "Only one subscription plan may be added at a time."
-        );
-
-        setTimeout(() => {
-          setWarning("");
-        }, 3000);
-
-        return;
-      }
-    }
-
     const existingItem = cart.find(
       (item) => item.id === product.id
     );
@@ -101,39 +102,41 @@ function App() {
 
   const removeItem = (id) => {
     setCart(
-      cart.filter((item) => item.id !== id)
+      cart.filter(
+        (item) => item.id !== id
+      )
     );
   };
+
+  if (!user) {
+    return (
+      <Login setUser={setUser} />
+    );
+  }
 
   return (
     <Router>
       <div className="App">
         <Navbar cart={cart} />
 
-        {warning && (
-          <div className="warning">
-            {warning}
-          </div>
-        )}
+        <div
+          style={{
+            textAlign: "right",
+            padding: "10px",
+          }}
+        >
+          <button onClick={logout}>
+            Logout
+          </button>
+        </div>
 
         <Routes>
           <Route
             path="/"
             element={
               <Subscriptions
+                list={list}
                 addToCart={addToCart}
-              />
-            }
-          />
-
-          <Route
-            path="/cart"
-            element={
-              <Cart
-                cart={cart}
-                increaseQuantity={increaseQuantity}
-                decreaseQuantity={decreaseQuantity}
-                removeItem={removeItem}
               />
             }
           />
@@ -141,6 +144,37 @@ function App() {
           <Route
             path="/about"
             element={<About />}
+          />
+
+          <Route
+            path="/cart"
+            element={
+              <Cart
+                cart={cart}
+                increaseQuantity={
+                  increaseQuantity
+                }
+                decreaseQuantity={
+                  decreaseQuantity
+                }
+                removeItem={removeItem}
+              />
+            }
+          />
+
+          <Route
+            path="/checkout"
+            element={<Checkout />}
+          />
+
+          <Route
+            path="/creditcard"
+            element={<CreditCard />}
+          />
+
+          <Route
+            path="/order-complete"
+            element={<OrderComplete />}
           />
         </Routes>
       </div>
